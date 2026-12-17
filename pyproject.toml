@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "machmark"
+version = "0.1.0"
+description = "Static binary architecture and format identifier - Read the machine mark, not the filename"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Machmark Contributors"}
+]
+keywords = ["binary", "analysis", "elf", "pe", "macho", "architecture", "identification"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Disassemblers",
+    "Topic :: Security",
+]
+dependencies = [
+    "pyelftools>=0.30",
+    "pefile>=2023.2.7",
+    "macholib>=1.16",
+    "capstone>=5.0.1",
+    "construct>=2.10.67",
+    "click>=8.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "hypothesis>=6.90.0",
+    "pytest-cov>=4.1.0",
+]
+zydis = [
+    "zydis>=0.5.0",
+]
+
+[project.entry-points]
+console_scripts = { "machmark" = "machmark.cli:main" }
+
+[project.urls]
+Homepage = "https://github.com/jxsword/machmark"
+Repository = "https://github.com/jxsword/machmark"
+Issues = "https://github.com/jxsword/machmark/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["machmark*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.coverage.run]
+source = ["src/machmark"]
+omit = ["tests/*", "*/__init__.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

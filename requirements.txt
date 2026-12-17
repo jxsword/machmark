@@ -1,0 +1,16 @@
+# Core binary parsing libraries
+pyelftools>=0.30
+pefile>=2023.2.7
+macholib>=1.16
+capstone>=5.0.1
+construct>=2.10.67
+
+# Testing
+pytest>=7.4.0
+hypothesis>=6.90.0
+
+# CLI
+click>=8.1.0
+
+# Optional: zydis as alternative decoder
+# zydis>=0.5.0
