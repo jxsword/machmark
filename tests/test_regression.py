@@ -7,7 +7,8 @@ from __future__ import annotations
 import pytest
 from pathlib import Path
 
-from machmark import identify_file, load_corpus, load_ground_truth, match_samples_to_ground_truth
+from machmark import identify_file
+from machmark.testing.corpus import load_corpus, load_ground_truth, match_samples_to_ground_truth
 from machmark.probe import FormatType
 from machmark.header import ISA, ABI, FileType
 

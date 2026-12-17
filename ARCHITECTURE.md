@@ -13,11 +13,19 @@ machmark
 │   └── machmark/
 │       ├── __init__.py                     公共 API 导出入口
 │       ├── probe.py                        魔数识别 + 格式分派（Fat/ar 递归）
-│       ├── header.py                       ELF/PE/Mach-O/COFF 头部解析 + 映射表
+│       ├── header.py                       头部解析门面（re-export 全部解析器与类型）
 │       ├── evidence.py                     6 类证据采集 + 加权置信度投票
 │       ├── identify.py                     统一入口，串联四层流水线
 │       ├── corpus.py                       语料加载 + 地面真值解析
-│       └── cli.py                          CLI：id/identify/batch/probe
+│       ├── cli.py                          CLI：id/identify/batch/probe
+│       ├── _bytes.py                       统一字节读取工具（probe/header/evidence 共用）
+│       ├── types.py                        ISA/ABI/Endian/FileType 枚举 + 各格式映射表
+│       └── formats/
+│           ├── __init__.py                 formats 包标记
+│           ├── elf.py                      ELF 头部解析器（ElfInfo 数据类）
+│           ├── pe.py                       PE/COFF 头部解析器（PeInfo 数据类）
+│           ├── macho.py                    Mach-O 头部解析器（MachoInfo 数据类）
+│           └── coff.py                     COFF 目标文件解析器（CoffInfo 数据类）
 └── tests/
     ├── __init__.py                         测试包标记
     └── test_regression.py                  回归测试套件（8 平台 × 4 变体）

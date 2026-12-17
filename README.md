@@ -157,21 +157,31 @@ pip uninstall machmark
 machmark/
 ├── src/
 │   └── machmark/
-│       ├── __init__.py     # 公共 API 导出
-│       ├── probe.py        # 魔数识别与格式分派
-│       ├── header.py       # ELF/PE/Mach-O/COFF 头部解析
-│       ├── evidence.py     # 6 类证据采集与加权投票
-│       ├── identify.py     # 统一入口
-│       ├── corpus.py       # 语料加载与地面真值解析
-│       └── cli.py          # CLI 命令行接口
+│       ├── __init__.py         # 公共 API 导出
+│       ├── probe.py            # 魔数识别与格式分派
+│       ├── header.py           # 头部解析门面（parse_header 分派器）
+│       ├── evidence.py         # 6 类证据采集与加权投票
+│       ├── identify.py         # 统一入口
+│       ├── cli.py              # CLI 命令行接口
+│       ├── _bytes.py           # 统一字节读取工具
+│       ├── types.py            # ISA/ABI/Endian/FileType 枚举与映射表
+│       ├── formats/            # 各格式解析器（内部实现）
+│       │   ├── __init__.py
+│       │   ├── elf.py
+│       │   ├── pe.py
+│       │   ├── macho.py
+│       │   └── coff.py
+│       └── testing/            # 仅测试使用
+│           ├── __init__.py
+│           └── corpus.py       # 语料加载与地面真值解析
 ├── tests/
 │   ├── __init__.py
-│   └── test_regression.py  # 回归测试套件
+│   └── test_regression.py      # 回归测试套件
 ├── docs/
 │   └── machmark-design-spec-v0.1.0.md  # 设计文档
-├── raw/                    # 测试语料（不入库，需手动下载）
-├── pyproject.toml          # 打包配置
-├── requirements.txt       # 依赖清单
+├── raw/                        # 测试语料（不入库，需手动下载）
+├── pyproject.toml              # 打包配置
+├── requirements.txt            # 依赖清单
 └── README.md
 ```
 
