@@ -10,12 +10,13 @@ from machmark.header import (
     parse_pe,
     parse_macho,
     parse_coff_obj,
-    parse_ar,
     ElfInfo,
     PeInfo,
     MachoInfo,
     CoffInfo,
-    ArMember,
+    ISA,
+    ABI,
+    FileType,
 )
 from machmark.evidence import (
     collect_evidence,
@@ -23,7 +24,6 @@ from machmark.evidence import (
     Evidence,
     EVIDENCE_WEIGHTS,
 )
-from machmark.corpus import load_corpus, load_ground_truth, match_samples_to_ground_truth, CorpusSample, GroundTruth
 
 __version__ = "0.1.0"
 
@@ -39,23 +39,18 @@ __all__ = [
     "parse_pe",
     "parse_macho",
     "parse_coff_obj",
-    "parse_ar",
     "ElfInfo",
     "PeInfo",
     "MachoInfo",
     "CoffInfo",
-    "ArMember",
+    "ISA",
+    "ABI",
+    "FileType",
     # Evidence collection
     "collect_evidence",
     "compute_confidence",
     "Evidence",
     "EVIDENCE_WEIGHTS",
-    # Corpus handling
-    "load_corpus",
-    "load_ground_truth",
-    "match_samples_to_ground_truth",
-    "CorpusSample",
-    "GroundTruth",
     # CLI utilities
     "format_json",
     "explain_result",

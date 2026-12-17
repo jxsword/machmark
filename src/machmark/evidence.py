@@ -4,7 +4,6 @@ Evidence collection and weighted confidence voting for binary identification.
 
 from __future__ import annotations
 import math
-import struct
 from enum import Enum
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional, Tuple, Set

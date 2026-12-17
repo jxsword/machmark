@@ -120,24 +120,50 @@ def _process_single_arch(data: bytes, probe_result: ProbeResult, header_info: An
 
 def _process_multi_arch(data: bytes, probe_result: ProbeResult, header_info: Any,
                         options: IdentifyOptions) -> Dict[str, Any]:
-    """Process multi-architecture binary (Fat/ar)."""
+    """Process multi-architecture binary (Fat/ar).
+
+    Header info arrives as a list of parsed headers, one per detected
+    architecture.  The list order matches the order in which parse_header
+    recursed, which may differ from probe_result.architectures order for ar
+    archives (parse_header re-detects each member's format independently).
+    Match each probe architecture to its header explicitly by format so we
+    never silently consume a header belonging to a different architecture.
+    """
 
     fmt_str = 'MACHO_FAT' if probe_result.format == FormatType.MACHO_FAT else 'AR'
 
+    # Build lookup of parsed headers keyed by format for explicit matching.
+    parsed_by_format: Dict[FormatType, List[Any]] = {}
+    if isinstance(header_info, list):
+        for hdr in header_info:
+            if hdr is None:
+                continue
+            fmt = getattr(hdr, '_probe_format', None)
+            if fmt is None:
+                # Infer format from the header dataclass type as a fallback.
+                if isinstance(hdr, ElfInfo):
+                    fmt = FormatType.ELF
+                elif isinstance(hdr, PeInfo):
+                    fmt = FormatType.PE
+                elif isinstance(hdr, MachoInfo):
+                    fmt = FormatType.MACHO
+                elif isinstance(hdr, CoffInfo):
+                    fmt = FormatType.COFF_OBJ
+            parsed_by_format.setdefault(fmt, []).append(hdr)
+
     architectures = []
-    header_idx = 0
     for arch_probe in probe_result.architectures:
         if arch_probe.format == FormatType.UNKNOWN:
             continue
-        if header_idx >= len(header_info):
-            # No more parsed headers available
-            break
 
-        arch_header = header_info[header_idx]
-        header_idx += 1
+        # Find a parsed header matching this architecture's format.
+        arch_header = None
+        candidates = parsed_by_format.get(arch_probe.format, [])
+        if candidates:
+            arch_header = candidates.pop(0)
 
         if arch_header is None:
-            # Parse this architecture's slice
+            # No pre-parsed header for this architecture; parse its slice now.
             arch_data = data[arch_probe.offset:arch_probe.offset + arch_probe.size]
             if arch_data:
                 arch_probe_result = probe(arch_data)
@@ -252,59 +278,6 @@ def format_json(result: Dict[str, Any], indent: int = 2) -> str:
     """Format result as JSON string."""
     import json
     return json.dumps(result, indent=indent, ensure_ascii=False)
-
-
-# Convenience functions for specific formats
-def identify_elf(data: bytes) -> Dict[str, Any]:
-    """Identify ELF binary specifically."""
-    from machmark.probe import probe, FormatType
-    from machmark.header import parse_elf
-
-    probe_result = probe(data)
-    if probe_result.format != FormatType.ELF:
-        return {'format': 'UNKNOWN', 'error': 'Not an ELF file'}
-
-    header_info = parse_elf(data)
-    return _process_single_arch(data, probe_result, header_info, IdentifyOptions())
-
-
-def identify_pe(data: bytes) -> Dict[str, Any]:
-    """Identify PE/COFF binary specifically."""
-    from machmark.probe import probe, FormatType
-    from machmark.header import parse_pe
-
-    probe_result = probe(data)
-    if probe_result.format not in (FormatType.PE, FormatType.COFF_OBJ):
-        return {'format': 'UNKNOWN', 'error': 'Not a PE/COFF file'}
-
-    header_info = parse_pe(data)
-    return _process_single_arch(data, probe_result, header_info, IdentifyOptions())
-
-
-def identify_macho(data: bytes) -> Dict[str, Any]:
-    """Identify Mach-O binary specifically."""
-    from machmark.probe import probe, FormatType
-    from machmark.header import parse_macho
-
-    probe_result = probe(data)
-    if probe_result.format not in (FormatType.MACHO, FormatType.MACHO_FAT):
-        return {'format': 'UNKNOWN', 'error': 'Not a Mach-O file'}
-
-    header_info = parse_macho(data)
-    return _process_single_arch(data, probe_result, header_info, IdentifyOptions())
-
-
-def identify_ar(data: bytes) -> Dict[str, Any]:
-    """Identify ar archive specifically."""
-    from machmark.probe import probe, FormatType
-    from machmark.header import parse_ar
-
-    probe_result = probe(data)
-    if probe_result.format != FormatType.AR:
-        return {'format': 'UNKNOWN', 'error': 'Not an ar archive'}
-
-    header_info = parse_ar(data)
-    return _process_multi_arch(data, probe_result, header_info, IdentifyOptions())
 
 
 # Batch identification

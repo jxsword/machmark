@@ -9,16 +9,8 @@ from dataclasses import dataclass, field
 from typing import Optional, List, Tuple, Union
 from pathlib import Path
 
-
-class FormatType(Enum):
-    """Supported binary formats."""
-    ELF = "ELF"
-    PE = "PE"
-    MACHO = "Mach-O"
-    MACHO_FAT = "MACHO_FAT"
-    COFF_OBJ = "COFF_OBJ"
-    AR = "AR"
-    UNKNOWN = "UNKNOWN"
+from machmark._bytes import read_u16, read_u32, read_u64
+from machmark.types import FormatType
 
 
 @dataclass
@@ -145,21 +137,6 @@ def _detect_format_at_offset(data: bytes, offset: int) -> FormatType:
             return FormatType.COFF_OBJ
 
     return FormatType.UNKNOWN
-
-
-def read_u16(data: bytes, offset: int, endian: str = '<') -> int:
-    """Read unsigned 16-bit integer."""
-    return struct.unpack(f'{endian}H', data[offset:offset+2])[0]
-
-
-def read_u32(data: bytes, offset: int, endian: str = '<') -> int:
-    """Read unsigned 32-bit integer."""
-    return struct.unpack(f'{endian}I', data[offset:offset+4])[0]
-
-
-def read_u64(data: bytes, offset: int, endian: str = '<') -> int:
-    """Read unsigned 64-bit integer."""
-    return struct.unpack(f'{endian}Q', data[offset:offset+8])[0]
 
 
 def parse_fat_binary(data: bytes, offset: int = 0) -> ProbeResult:
