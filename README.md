@@ -59,16 +59,15 @@ export PYTHONPATH=src   # Linux/macOS
 # 或 Windows PowerShell: $env:PYTHONPATH="src"
 ```
 
-## 使用示例
+## 快速上手
 
-### CLI
+### CLI 基本用法
 
 ```bash
 # 识别单个文件（id 是 identify 的别名）
 machmark id path/to/binary
-machmark identify path/to/binary
 
-# JSON 输出
+# JSON 完整输出
 machmark id path/to/binary --json
 
 # 详细解释（含证据明细）
@@ -79,7 +78,18 @@ machmark batch file1 file2 file3
 
 # 仅探测格式（不解析头部）
 machmark probe path/to/binary
+
+# 仅显示证据
+machmark evidence path/to/binary
+
+# 仅解析头部
+machmark header path/to/binary
+
+# 显示版本
+machmark version
 ```
+
+**详细命令参考**：[CLI_REFERENCE.md](docs/CLI_REFERENCE.md) —— 包含所有选项、输出结构示例、字段说明、多架构示例。
 
 ### Python API
 
@@ -153,41 +163,17 @@ pip uninstall machmark
 
 ## 项目结构
 
-```
-machmark/
-├── src/
-│   └── machmark/
-│       ├── __init__.py         # 公共 API 导出
-│       ├── probe.py            # 魔数识别与格式分派
-│       ├── header.py           # 头部解析门面（parse_header 分派器）
-│       ├── evidence.py         # 6 类证据采集与加权投票
-│       ├── identify.py         # 统一入口
-│       ├── cli.py              # CLI 命令行接口
-│       ├── _bytes.py           # 统一字节读取工具
-│       ├── types.py            # ISA/ABI/Endian/FileType 枚举与映射表
-│       ├── formats/            # 各格式解析器（内部实现）
-│       │   ├── __init__.py
-│       │   ├── elf.py
-│       │   ├── pe.py
-│       │   ├── macho.py
-│       │   └── coff.py
-│       └── testing/            # 仅测试使用
-│           ├── __init__.py
-│           └── corpus.py       # 语料加载与地面真值解析
-├── tests/
-│   ├── __init__.py
-│   └── test_regression.py      # 回归测试套件
-├── docs/
-│   └── machmark-design-spec-v0.1.0.md  # 设计文档
-├── raw/                        # 测试语料（不入库，需手动下载）
-├── pyproject.toml              # 打包配置
-├── requirements.txt            # 依赖清单
-└── README.md
-```
+完整目录结构见 [ARCHITECTURE.md](ARCHITECTURE.md)。
 
 ## 设计文档
 
 详细设计规范见 [`docs/machmark-design-spec-v0.1.0.md`](docs/machmark-design-spec-v0.1.0.md)。
+
+## 相关文档
+
+- [CLI 参考手册](docs/CLI_REFERENCE.md) — 完整命令选项、输出结构示例、字段说明、多架构示例
+- [架构文档](ARCHITECTURE.md) — 目录结构、四层流水线、模块职责、数据流向
+- [设计规范](docs/machmark-design-spec-v0.1.0.md) — 详细设计文档
 
 ## License
 
